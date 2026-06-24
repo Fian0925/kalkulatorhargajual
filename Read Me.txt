@@ -1,0 +1,15 @@
+# Kalkulator Harga Jual — Desktop (Electron)
+
+## Cara pakai
+1. Install dependensi:
+   npm i
+2. Jalankan aplikasi dev:
+   npm run start
+3. Build installer (Windows .exe, macOS .dmg, Linux .AppImage):
+   npm run dist
+
+## Tempel HTML Kalkulator
+- Buka `index.html` dan **ganti seluruh isinya** dengan HTML kalkulator dari canvas ChatGPT.
+- Simpan, lalu `npm run start`.
+
+> Keamanan default: `nodeIntegration: false`, `contextIsolation: true`.

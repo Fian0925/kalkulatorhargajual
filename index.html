@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kalkulator Harga & Estimasi Penghasilan</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --card: #111827;
+        --muted: #1f2937;
+        --accent: #22c55e;
+        --text: #e5e7eb;
+        --sub: #9ca3af;
+        --danger: #ef4444;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI,
+          Roboto;
+        background: linear-gradient(120deg, #0b1224, #0f172a);
+        min-height: 100vh;
+      }
+      .wrap {
+        max-width: 1000px;
+        margin: 40px auto;
+        padding: 24px;
+      }
+      .card {
+        background: linear-gradient(180deg, #0d1428 0%, #0a0f20 100%);
+        border: 1px solid #1f2937;
+        border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        overflow: hidden;
+      }
+      header {
+        padding: 16px 20px;
+        border-bottom: 1px solid #1f2937;
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      h1 {
+        color: var(--text);
+        font-size: 18px;
+        line-height: 1.2;
+        margin: 0;
+      }
+      .tag {
+        background: #0b1a33;
+        border: 1px solid #1e3a8a;
+        color: #93c5fd;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+      }
+
+      /* Tabs */
+      .tabs {
+        display: flex;
+        gap: 8px;
+        padding: 10px 12px;
+        border-bottom: 1px solid #1f2937;
+        background: #0b1328;
+        overflow-x: auto; /* Allow scroll on small screens if needed */
+      }
+      .tab {
+        cursor: pointer;
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 1px solid #1f2937;
+        color: #cbd5e1;
+        background: #0a1224;
+        transition: 0.25s;
+        white-space: nowrap;
+      }
+      .tab.active {
+        background: var(--accent);
+        color: #052e13;
+        border-color: #14532d;
+      }
+
+      .panel {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid #1f2937;
+        border-radius: 14px;
+        padding: 16px;
+      }
+      .grid {
+        display: grid;
+        gap: 16px;
+        padding: 16px;
+      }
+      @media (min-width: 980px) {
+        .grid.two {
+          grid-template-columns: 1.1fr 0.9fr;
+        }
+      }
+      .panel h2 {
+        color: var(--text);
+        font-size: 14px;
+        margin: 0 0 8px 0;
+      }
+      label {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--sub);
+        font-size: 13px;
+        margin: 10px 0 6px;
+      }
+      input[type="number"],
+      input[type="text"] {
+        width: 100%;
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid #233047;
+        background: #0a1224;
+        color: var(--text);
+      }
+      input:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        background: #050a14;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .dual-input {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .dual-input input:first-child {
+        flex: 1;
+        min-width: 0;
+      }
+      .dual-input input:last-child {
+        flex: 1.5;
+        min-width: 0;
+      }
+      .dual-input span {
+        color: #64748b;
+        font-size: 12px;
+      }
+      .btn {
+        display: inline-block;
+        background: var(--accent);
+        color: #052e13;
+        border: none;
+        padding: 12px 16px;
+        border-radius: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        text-align: center;
+      }
+      .btn.muted {
+        background: #111827;
+        border: 1px solid #1f2937;
+        color: #cbd5e1;
+      }
+
+      /* Action Bar Styles (Default Desktop) */
+      .action-bar {
+        display: flex;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      /* Mobile Sticky Action Bar */
+      @media (max-width: 768px) {
+        .action-bar {
+          position: fixed;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          background: #0d1428;
+          border-top: 1px solid #22c55e; /* Green border top accent */
+          padding: 12px 16px;
+          margin: 0;
+          z-index: 1000; /* Ensure it stays on top */
+          box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5);
+          /* Glassmorphism effect */
+          backdrop-filter: blur(10px);
+          -webkit-backdrop-filter: blur(10px);
+          background: rgba(13, 20, 40, 0.95);
+        }
+        .action-bar .btn {
+          flex: 1; /* Buttons fill width */
+          padding: 14px; /* Larger touch area */
+          font-size: 16px;
+        }
+        /* Add padding to page bottom so content isn't hidden behind bar */
+        .wrap {
+          padding-bottom: 90px;
+        }
+      }
+
+      .out {
+        padding: 16px;
+        border-radius: 14px;
+        background: rgba(34, 197, 94, 0.08);
+        border: 1px solid rgba(34, 197, 94, 0.25);
+        margin-bottom: 12px;
+      }
+      .big {
+        font-size: 28px;
+        font-weight: 800;
+        color: #86efac;
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: "tnum" on;
+      }
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-top: 10px;
+      }
+      .kpi {
+        background: #0a152b;
+        border: 1px solid #1f2937;
+        border-radius: 12px;
+        padding: 12px;
+      }
+      .kpi span {
+        display: block;
+        color: #94a3b8;
+        font-size: 12px;
+      }
+      .kpi b {
+        color: #e5e7eb;
+        font-size: 16px;
+      }
+
+      /* Tab panels */
+      .tabpanel {
+        display: none;
+        opacity: 0;
+        /* Removed transform to fix position:fixed issue on mobile */
+        transition: opacity 0.25s ease;
+      }
+      .tabpanel.active {
+        display: block;
+        opacity: 1;
+      }
+
+      footer {
+        padding: 12px 16px;
+        border-top: 1px solid #1f2937;
+        color: #94a3b8;
+        font-size: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      a {
+        color: #93c5fd;
+        text-decoration: none;
+      }
+
+      /* Breakdown list */
+      .break {
+        background: #0a152b;
+        border: 1px solid #1f2937;
+        border-radius: 12px;
+        padding: 12px;
+      }
+      .line {
+        display: flex;
+        justify-content: space-between;
+        padding: 6px 0;
+        color: #e5e7eb;
+        border-bottom: 1px dashed #1f2937;
+      }
+      .line:last-child {
+        border-bottom: 0;
+      }
+      .mut {
+        color: #94a3b8;
+      }
+      .neg {
+        color: #fca5a5;
+      }
+      .pos {
+        color: #86efac;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="card">
+        <header>
+          <h1>Kalkulator Harga & Estimasi Penghasilan</h1>
+          <span class="tag">IDR</span>
+        </header>
+
+        <div class="tabs">
+          <div class="tab active" data-tab="tab1" onclick="switchTab('tab1')">
+            Harga Jual
+          </div>
+          <div class="tab" data-tab="tab3" onclick="switchTab('tab3')">
+            Estimasi Penghasilan
+          </div>
+          <div class="tab" data-tab="tab4" onclick="switchTab('tab4')">
+            Hitung Profit Bersih
+          </div>
+        </div>
+        <!-- TAB 1: HARGA JUAL -->
+        <div id="tab1" class="tabpanel active">
+          <div class="grid two">
+            <section class="panel">
+              <h2>Input</h2>
+              <label>Modal per item (Rp)</label>
+              <input
+                id="c_modal"
+                type="number"
+                inputmode="numeric"
+                placeholder="cth: 36000"
+                value="36000"
+              />
+
+              <div class="row">
+                <div>
+                  <label
+                    >Profit yang diinginkan (Rp)
+                    <span style="display: flex; gap: 10px; align-items: center"
+                      ><label
+                        style="gap: 6px; display: flex; align-items: center"
+                        ><input
+                          type="radio"
+                          id="c_profit_mode_auto"
+                          name="c_profit_mode"
+                          checked
+                        />
+                        Otomatis</label
+                      ><label
+                        style="gap: 6px; display: flex; align-items: center"
+                        ><input
+                          type="radio"
+                          id="c_profit_mode_manual"
+                          name="c_profit_mode"
+                        />
+                        Manual</label
+                      ></span
+                    ></label
+                  >
+                  <input
+                    id="c_profit"
+                    type="number"
+                    inputmode="numeric"
+                    placeholder="cth: 10000"
+                    value="10000"
+                  />
+                </div>
+                <div>
+                  <label>Laba % dari modal (opsional)</label>
+                  <input
+                    id="c_margin_on_cost"
+                    type="number"
+                    inputmode="decimal"
+                    placeholder="cth: 25 (=% dari modal)"
+                  />
+                </div>
+              </div>
+
+              <div class="row">
+                <div>
+                  <label>Admin fee %</label>
+                  <input
+                    id="c_fee_pct"
+                    type="number"
+                    inputmode="decimal"
+                    value="8.25"
+                  />
+                </div>
+                <div>
+                  <label>Biaya tetap per pesanan (Rp)</label>
+                  <input
+                    id="c_fee_fix"
+                    type="number"
+                    inputmode="numeric"
+                    value="1250"
+                  />
+                </div>
+              </div>
+              <div class="row">
+                <div>
+                  <label>Promo XTRA (% & Max Rp)</label>
+                  <div class="dual-input">
+                    <input
+                      id="c_service_promo"
+                      type="number"
+                      inputmode="decimal"
+                      value="4.5"
+                      placeholder="%"
+                    />
+                    <input
+                      id="c_service_promo_max"
+                      type="number"
+                      inputmode="numeric"
+                      placeholder="0 = Unlimited"
+                      value="0"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label>Gratis Ongkir XTRA (% & Max Rp)</label>
+                  <div class="dual-input">
+                    <input
+                      id="c_service_ship"
+                      type="number"
+                      inputmode="decimal"
+                      value="8"
+                      placeholder="%"
+                    />
+                    <input
+                      id="c_service_ship_max"
+                      type="number"
+                      inputmode="numeric"
+                      placeholder="0 = Unlimited"
+                      value="0"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div>
+                  <label>
+                    Shopee Live XTRA (% & Max Rp)
+                    <span
+                      style="
+                        display: flex;
+                        gap: 4px;
+                        align-items: center;
+                        font-size: 12px;
+                        color: var(--text);
+                      "
+                    >
+                      <input
+                        type="checkbox"
+                        id="c_live_active"
+                        checked
+                        onchange="toggleFee('c_service_live', this)"
+                      />
+                      Aktif
+                    </span>
+                  </label>
+                  <div class="dual-input">
+                    <input
+                      id="c_service_live"
+                      type="number"
+                      inputmode="decimal"
+                      value="3"
+                      placeholder="%"
+                    />
+                    <input
+                      id="c_service_live_max"
+                      type="number"
+                      inputmode="numeric"
+                      placeholder="0 = Unlimited"
+                      value="0"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label>Pajak/PPN % (opsional)</label>
+                  <input
+                    id="c_tax_pct"
+                    type="number"
+                    inputmode="decimal"
+                    value="0"
+                  />
+                </div>
+              </div>
+
+              <div class="row">
+                <div>
+                  <label>
+                    Biaya Pre-order %
+                    <span
+                      style="
+                        display: flex;
+                        gap: 4px;
+                        align-items: center;
+                        font-size: 12px;
+                        color: var(--text);
+                      "
+                    >
+                      <input
+                        type="checkbox"
+                        id="c_preorder_active"
+                        onchange="togglePreorder('c_preorder', this)"
+                      />
+                      Aktif
+                    </span>
+                  </label>
+                  <input
+                    id="c_preorder"
+                    type="number"
+                    inputmode="decimal"
+                    value="3"
+                    disabled
+                  />
+                </div>
+                <div>
+                  <label>Affiliate %</label>
+                  <input
+                    id="c_affiliate"
+                    type="number"
+                    inputmode="decimal"
+                    value="0"
+                  />
+                </div>
+              </div>
+
+              <div class="row">
+                <div>
+                  <label>Diskon % (ke pembeli)</label>
+                  <input
+                    id="c_disc_pct"
+                    type="number"
+                    inputmode="decimal"
+                    value="0"
+                  />
+                </div>
+                <div>
+                  <label>Biaya lain variabel per item (Rp)</label>
+                  <input
+                    id="c_other_var"
+                    type="number"
+                    inputmode="numeric"
+                    value="0"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label>Biaya lain tetap per pesanan (Rp)</label>
+                <input
+                  id="c_other_fix"
+                  type="number"
+                  inputmode="numeric"
+                  value="0"
+                />
+              </div>
+
+              <div class="action-bar">
+                <button class="btn muted" onclick="resetAll()">Reset</button>
+                <button class="btn" onclick="calc(); scrollToResult();">
+                  Hitung Harga Jual
+                </button>
+              </div>
+            </section>
+
+            <section class="panel">
+              <h2>Hasil</h2>
+              <div class="out">
+                <div class="big num" id="out_price">Rp0</div>
+                <div class="mut" id="warn"></div>
+              </div>
+              <div
+                class="out"
+                style="
+                  background: rgba(147, 197, 253, 0.08);
+                  border-color: rgba(147, 197, 253, 0.25);
+                "
+              >
+                <div class="big num" id="out_base">Rp0</div>
+                <div class="mut">Harga tanpa admin (Modal + Profit)</div>
+              </div>
+              <div style="display: flex; gap: 10px; margin: 6px 0 12px">
+                <button class="btn" onclick="applyRound999()">
+                  Bulatkan harga → .999
+                </button>
+              </div>
+              <div class="kpis">
+                <div class="kpi">
+                  <span>Net diterima (setelah semua biaya)</span
+                  ><b class="num" id="out_net">Rp0</b>
+                </div>
+                <div class="kpi">
+                  <span>Profit bersih</span
+                  ><b class="num" id="out_profit">Rp0</b>
+                </div>
+                <div class="kpi">
+                  <span>Margin atas harga jual</span
+                  ><b class="num" id="out_margin_price">0%</b>
+                </div>
+                <div class="kpi">
+                  <span>Markup atas modal</span
+                  ><b class="num" id="out_margin_cost">0%</b>
+                </div>
+                <div class="kpi">
+                  <span>Kenaikan dari modal → harga jual</span
+                  ><b class="num" id="out_uplift">Rp0</b>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- TAB 3: ESTIMASI PENGHASILAN (Shopee-style) -->
+        <div id="tab3" class="tabpanel">
+          <div class="grid two">
+            <section class="panel">
+              <h2>Input Estimasi</h2>
+              <div
+                style="
+                  background: rgba(255, 255, 0, 0.1);
+                  border: 1px solid rgba(255, 255, 0, 0.3);
+                  padding: 8px 12px;
+                  border-radius: 8px;
+                  margin-bottom: 12px;
+                  font-size: 12px;
+                  color: #fde047;
+                "
+              >
+                <strong>Mode Cek Balik:</strong> Ketik nominal
+                <strong>Rp</strong> dari laporan Anda untuk melihat persentase
+                aslinya, atau ketik <strong>%</strong> untuk melihat nominal
+                rupiahnya.
+              </div>
+              <div class="row">
+                <div>
+                  <label>Harga Produk (Rp)</label>
+                  <input
+                    id="e_price"
+                    type="number"
+                    inputmode="numeric"
+                    placeholder="cth: 56000"
+                    value="56000"
+                  />
+                </div>
+                <div>
+                  <label>Qty</label>
+                  <input
+                    id="e_qty"
+                    type="number"
+                    inputmode="numeric"
+                    value="1"
+                  />
+                </div>
+              </div>
+              <div class="row">
+                <div>
+                  <label>Diskon % (ke pembeli)</label>
+                  <input
+                    id="e_disc"
+                    type="number"
+                    inputmode="decimal"
+                    value="0"
+                  />
+                </div>
+                <div>
+                  <label>Biaya Proses Pesanan (Rp)</label>
+                  <input
+                    id="e_proc"
+                    type="number"
+                    inputmode="numeric"
+                    value="1250"
+                  />
+                </div>
+              </div>
+
+              <!-- DUAL INPUT FOR ESTIMATION -->
+              <div class="row">
+                <div>
+                  <label>Admin Fee (Hitung Balik)</label>
+                  <div class="dual-input">
+                    <input
+                      id="e_admin_pct"
+                      type="number"
+                      inputmode="decimal"
+                      placeholder="%"
+                      value="8.25"
+                      oninput="updateFee('admin', 'pct')"
+                    />
+                    <input
+                      id="e_admin_rp"
+                      type="number"
+                      inputmode="numeric"
+                      placeholder="Rp"
+                      oninput="updateFee('admin', 'rp')"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label>Promo XTRA (Hitung Balik)</label>
+                  <div class="dual-input">
+                    <input
+                      id="e_promo_pct"
+                      type="number"
+                      inputmode="decimal"
+                      placeholder="%"
+                      value="4.5"
+                      oninput="updateFee('promo', 'pct')"
+                    />
+                    <input
+                      id="e_promo_rp"
+                      type="number"
+                      inputmode="numeric"
+                      placeholder="Rp"
+                      oninput="updateFee('promo', 'rp')"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div>
+                  <label>
+                    Live XTRA (Hitung Balik)
+                    <span
+                      style="
+                        display: flex;
+                        gap: 4px;
+                        align-items: center;
+                        font-size: 12px;
+                        color: var(--text);
+                      "
+                    >
+                      <input
+                        type="checkbox"
+                        id="e_live_active"
+                        checked
+                        onchange="toggleFeeDual('e_live', this)"
+                      />
+                      Aktif
+                    </span>
+                  </label>
+                  <div class="dual-input">
+                    <input
+                      id="e_live_pct"
+                      type="number"
+                      inputmode="decimal"
+                      placeholder="%"
+                      value="3"
+                      oninput="updateFee('live', 'pct')"
+                    />
+                    <input
+                      id="e_live_rp"
+                      type="number"
+                      inputmode="numeric"
+                      placeholder="Rp"
+                      oninput="updateFee('live', 'rp')"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label>Gratis Ongkir XTRA (Hitung Balik)</label>
+                  <div class="dual-input">
+                    <input
+                      id="e_ship_pct"
+                      type="number"
+                      inputmode="decimal"
+                      placeholder="%"
+                      value="8"
+                      oninput="updateFee('ship', 'pct')"
+                    />
+                    <input
+                      id="e_ship_rp"
+                      type="number"
+                      inputmode="numeric"
+                      placeholder="Rp"
+                      oninput="updateFee('ship', 'rp')"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div>
+                  <label>
+                    Biaya Pre-order (Hitung Balik)
+                    <span
+                      style="
+                        display: flex;
+                        gap: 4px;
+                        align-items: center;
+                        font-size: 12px;
+                        color: var(--text);
+                      "
+                    >
+                      <input
+                        type="checkbox"
+                        id="e_preorder_active"
+                        onchange="togglePreorder('e_preorder_pct', this)"
+                      />
+                      Aktif
+                    </span>
+                  </label>
+                  <div class="dual-input">
+                    <input
+                      id="e_preorder_pct"
+                      type="number"
+                      inputmode="decimal"
+                      placeholder="%"
+                      value="3"
+                      disabled
+                      oninput="updateFee('preorder', 'pct')"
+                    />
+                    <input
+                      id="e_preorder_rp"
+                      type="number"
+                      inputmode="numeric"
+                      placeholder="Rp"
+                      disabled
+                      oninput="updateFee('preorder', 'rp')"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label>Affiliate (Hitung Balik)</label>
+                  <div class="dual-input">
+                    <input
+                      id="e_affiliate_pct"
+                      type="number"
+                      inputmode="decimal"
+                      placeholder="%"
+                      value="0"
+                      oninput="updateFee('affiliate', 'pct')"
+                    />
+                    <input
+                      id="e_affiliate_rp"
+                      type="number"
+                      inputmode="numeric"
+                      placeholder="Rp"
+                      oninput="updateFee('affiliate', 'rp')"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div>
+                  <label>Ongkir dibayar pembeli (Rp)</label>
+                  <input
+                    id="e_ship_paid"
+                    type="number"
+                    inputmode="numeric"
+                    value="0"
+                  />
+                </div>
+                <div>
+                  <label>Ongkir dibayar ke jasa kirim (Rp)</label>
+                  <input
+                    id="e_ship_cost"
+                    type="number"
+                    inputmode="numeric"
+                    value="0"
+                  />
+                </div>
+              </div>
+              <div class="row">
+                <div>
+                  <label>Potongan ongkir dari Shopee (Rp)</label>
+                  <input
+                    id="e_ship_subsidy"
+                    type="number"
+                    inputmode="numeric"
+                    value="0"
+                  />
+                </div>
+                <div></div>
+              </div>
+              <div class="action-bar">
+                <button class="btn muted" onclick="resetEst()">Reset</button>
+                <button class="btn" onclick="calcEstimate(); scrollToResult();">
+                  Hitung Estimasi
+                </button>
+              </div>
+            </section>
+
+            <section class="panel">
+              <h2>Hasil</h2>
+              <div class="out">
+                <div class="big num" id="e_total">Rp0</div>
+                <div class="mut">Estimasi Total Penghasilan</div>
+              </div>
+              <div class="kpis">
+                <div class="kpi">
+                  <span>Subtotal (harga×qty)</span
+                  ><b class="num" id="e_subtotal">Rp0</b>
+                </div>
+                <div class="kpi">
+                  <span>Setelah diskon (Dasar Perhitungan)</span
+                  ><b class="num" id="e_afterdisc">Rp0</b>
+                </div>
+                <div class="kpi">
+                  <span>Biaya Administrasi</span
+                  ><b class="num" id="e_admin_fee">-Rp0</b>
+                </div>
+                <div class="kpi">
+                  <span>Biaya Layanan</span
+                  ><b class="num" id="e_service_fee">-Rp0</b>
+                </div>
+                <div class="kpi">
+                  <span>Biaya Pre-order</span
+                  ><b class="num" id="e_preorder_fee">-Rp0</b>
+                </div>
+                <div class="kpi">
+                  <span>Biaya Affiliate</span
+                  ><b class="num" id="e_affiliate_fee">-Rp0</b>
+                </div>
+                <div class="kpi">
+                  <span>Biaya Proses</span
+                  ><b class="num" id="e_proc_fee">-Rp0</b>
+                </div>
+              </div>
+              <div class="break" style="margin-top: 12px">
+                <div class="line">
+                  <span class="mut">Ongkir Dibayar Pembeli</span
+                  ><span id="e_ship_paid_line" class="num">Rp0</span>
+                </div>
+                <div class="line">
+                  <span class="mut">Ongkir ke Jasa Kirim</span
+                  ><span id="e_ship_cost_line" class="num neg">-Rp0</span>
+                </div>
+                <div class="line">
+                  <span class="mut">Potongan Ongkir dari Shopee</span
+                  ><span id="e_ship_subsidy_line" class="num pos">Rp0</span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- TAB 4: PROFIT BERSIH -->
+        <div id="tab4" class="tabpanel">
+          <div class="grid two">
+            <section class="panel">
+              <h2>Input Profit Bersih</h2>
+              <div class="row">
+                <div>
+                  <label>Harga Produk (Rp)</label>
+                  <input
+                    id="p_price"
+                    type="number"
+                    inputmode="numeric"
+                    placeholder="cth: 56000"
+                    value="56000"
+                  />
+                </div>
+                <div>
+                  <label>Modal per item (Rp)</label>
+                  <input
+                    id="p_cost"
+                    type="number"
+                    inputmode="numeric"
+                    value="36000"
+                  />
+                </div>
+              </div>
+              <div class="row">
+                <div>
+                  <label>Admin fee %</label>
+                  <input
+                    id="p_admin"
+                    type="number"
+                    inputmode="decimal"
+                    value="8.25"
+                  />
+                </div>
+                <div>
+                  <label>Promo XTRA (% & Max Rp)</label>
+                  <div class="dual-input">
+                    <input
+                      id="p_promo"
+                      type="number"
+                      inputmode="decimal"
+                      value="2"
+                      placeholder="%"
+                    />
+                    <input
+                      id="p_promo_max"
+                      type="number"
+                      inputmode="numeric"
+                      value="0"
+                      placeholder="0 = Unlimited"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div>
+                  <label>
+                    Shopee Live XTRA (% & Max Rp)
+                    <span
+                      style="
+                        display: flex;
+                        gap: 4px;
+                        align-items: center;
+                        font-size: 12px;
+                        color: var(--text);
+                      "
+                    >
+                      <input
+                        type="checkbox"
+                        id="p_live_active"
+                        checked
+                        onchange="toggleFee('p_live', this)"
+                      />
+                      Aktif
+                    </span>
+                  </label>
+                  <div class="dual-input">
+                    <input
+                      id="p_live"
+                      type="number"
+                      inputmode="decimal"
+                      value="3"
+                      placeholder="%"
+                    />
+                    <input
+                      id="p_live_max"
+                      type="number"
+                      inputmode="numeric"
+                      placeholder="0 = Unlimited"
+                      value="0"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label>Gratis Ongkir XTRA (% & Max Rp)</label>
+                  <div class="dual-input">
+                    <input
+                      id="p_ship_pct"
+                      type="number"
+                      inputmode="decimal"
+                      value="8"
+                      placeholder="%"
+                    />
+                    <input
+                      id="p_ship_pct_max"
+                      type="number"
+                      inputmode="numeric"
+                      value="0"
+                      placeholder="0 = Unlimited"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div>
+                  <label>
+                    Biaya Pre-order %
+                    <span
+                      style="
+                        display: flex;
+                        gap: 4px;
+                        align-items: center;
+                        font-size: 12px;
+                        color: var(--text);
+                      "
+                    >
+                      <input
+                        type="checkbox"
+                        id="p_preorder_active"
+                        onchange="togglePreorder('p_preorder', this)"
+                      />
+                      Aktif
+                    </span>
+                  </label>
+                  <input
+                    id="p_preorder"
+                    type="number"
+                    inputmode="decimal"
+                    value="3"
+                    disabled
+                  />
+                </div>
+                <div>
+                  <label>Affiliate %</label>
+                  <input
+                    id="p_affiliate"
+                    type="number"
+                    inputmode="decimal"
+                    value="0"
+                  />
+                </div>
+              </div>
+              <div class="row">
+                <div>
+                  <label>Diskon %</label>
+                  <input
+                    id="p_disc"
+                    type="number"
+                    inputmode="decimal"
+                    value="0"
+                  />
+                </div>
+                <div>
+                  <label>Pajak/PPN % (opsional)</label>
+                  <input
+                    id="p_tax_pct"
+                    type="number"
+                    inputmode="decimal"
+                    value="0"
+                  />
+                </div>
+              </div>
+              <div class="row">
+                <div>
+                  <label>Biaya proses (Rp)</label>
+                  <input
+                    id="p_proc"
+                    type="number"
+                    inputmode="numeric"
+                    value="1250"
+                  />
+                </div>
+                <div>
+                  <label>Qty</label>
+                  <input
+                    id="p_qty"
+                    type="number"
+                    inputmode="numeric"
+                    value="1"
+                  />
+                </div>
+              </div>
+              <div class="action-bar">
+                <button class="btn muted" onclick="resetProfitNet()">
+                  Reset
+                </button>
+                <button
+                  class="btn"
+                  onclick="calcProfitNet(); scrollToResult();"
+                >
+                  Hitung Profit Bersih
+                </button>
+              </div>
+            </section>
+            <section class="panel">
+              <h2>Hasil</h2>
+              <div class="out">
+                <div class="big num" id="p_net">Rp0</div>
+                <div class="mut">Net diterima</div>
+              </div>
+              <div class="kpis">
+                <div class="kpi">
+                  <span>Profit bersih</span><b class="num" id="p_profit">Rp0</b>
+                </div>
+                <div class="kpi">
+                  <span>Margin atas harga jual</span
+                  ><b class="num" id="p_margin_price">0%</b>
+                </div>
+                <div class="kpi">
+                  <span>Markup atas modal</span
+                  ><b class="num" id="p_margin_cost">0%</b>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <footer>
+          <div>
+            Tab Estimasi mengikuti gaya breakdown Shopee: subtotal → ongkir →
+            biaya lainnya → total.
+          </div>
+          <div>
+            <a href="#" onclick="fillExampleShopee();return false;"
+              >Contoh gambar di atas</a
+            >
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <script>
+      // ===== Utilities =====
+      window.fmtIDR = (n) =>
+        new Intl.NumberFormat("id-ID", {
+          style: "currency",
+          currency: "IDR",
+          maximumFractionDigits: 0,
+        }).format(Math.round(n || 0));
+      window.pct = (n) => (isFinite(n) ? (n * 100).toFixed(2) + "%" : "0%");
+      window.v = (id) => parseFloat(document.getElementById(id)?.value || 0);
+      window.setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      // Toggle generic inputs
+      window.toggleFee = function (inputId, checkbox) {
+        const input = document.getElementById(inputId);
+        const inputMax = document.getElementById(inputId + "_max");
+        if (input) input.disabled = !checkbox.checked;
+        if (inputMax) inputMax.disabled = !checkbox.checked;
+
+        // Trigger calc
+        const active = document.querySelector(".tabpanel.active")?.id;
+        if (active === "tab1") window.calc();
+        else if (active === "tab3") window.calcEstimate();
+        else if (active === "tab4") window.calcProfitNet();
+      };
+
+      // Toggle dual inputs (Tab 3 specific)
+      window.toggleFeeDual = function (prefix, checkbox) {
+        const pct = document.getElementById(prefix + "_pct");
+        const rp = document.getElementById(prefix + "_rp");
+        const max = document.getElementById(prefix + "_max");
+
+        if (pct) pct.disabled = !checkbox.checked;
+        if (rp) rp.disabled = !checkbox.checked;
+        if (max) max.disabled = !checkbox.checked;
+
+        // Trigger calc
+        const active = document.querySelector(".tabpanel.active")?.id;
+        if (active === "tab3") window.calcEstimate();
+      };
+
+      window.togglePreorder = function (inputId, checkbox) {
+        const inputPct = document.getElementById(inputId);
+        const inputRpId = inputId.replace("_pct", "_rp");
+        const inputRp = document.getElementById(inputRpId);
+
+        if (inputPct) inputPct.disabled = !checkbox.checked;
+        if (inputRp) inputRp.disabled = !checkbox.checked;
+
+        // Trigger calc automatically
+        const active = document.querySelector(".tabpanel.active")?.id;
+        if (active === "tab1") window.calc();
+        else if (active === "tab3") window.calcEstimate();
+        else if (active === "tab4") window.calcProfitNet();
+      };
+
+      // ===== Scroll Helper for Mobile =====
+      window.scrollToResult = function () {
+        if (window.innerWidth <= 768) {
+          const activeTab = document.querySelector(".tabpanel.active");
+          if (!activeTab) return;
+          const resultSection = activeTab.querySelectorAll(".panel")[1];
+          if (resultSection) {
+            resultSection.scrollIntoView({
+              behavior: "smooth",
+              block: "start",
+            });
+          }
+        }
+      };
+
+      // ===== Profit mode helper (auto/manual) =====
+      function autoProfitFor(modal) {
+        if (modal <= 100000) return 10000;
+        if (modal <= 150000) return 12000;
+        if (modal <= 200000) return 14000;
+        if (modal <= 250000) return 15000;
+        if (modal <= 300000) return 20000;
+        return 20000;
+      }
+      function getProfitMode() {
+        const autoEl = document.getElementById("c_profit_mode_auto");
+        return autoEl && autoEl.checked ? "auto" : "manual";
+      }
+      function setProfitInputsState() {
+        const mode = getProfitMode();
+        const profitInput = document.getElementById("c_profit");
+        const marginPct = document.getElementById("c_margin_on_cost");
+        if (profitInput) profitInput.disabled = mode === "auto";
+        if (marginPct) marginPct.disabled = mode === "auto"; // margin diabaikan saat auto
+      }
+
+      // ===== Tabs =====
+      window.switchTab = function (id) {
+        const tabs = [...document.querySelectorAll(".tab")];
+        const panels = [...document.querySelectorAll(".tabpanel")];
+        const target = document.getElementById(id);
+        if (!target) {
+          console.warn("Tab panel not found:", id);
+          return;
+        }
+        tabs.forEach((t) => t.classList.toggle("active", t.dataset.tab === id));
+        panels.forEach((p) => p.classList.toggle("active", p.id === id));
+
+        // No explicit manual sync call needed here as inputs are synced on change
+        // Trigger calc just in case
+        if (id === "tab4") window.calcProfitNet();
+        if (id === "tab3") window.calcEstimate();
+      };
+
+      // ===== TAB 3 Dual Input Logic =====
+      // Helper to update corresponding field
+      window.updateFee = function (type, source) {
+        const price = v("e_price");
+        const qty = Math.max(1, v("e_qty"));
+        const disc = v("e_disc") / 100;
+        const basePrice = price * qty * (1 - disc);
+
+        if (basePrice <= 0) return; // avoid div by zero
+
+        const pctId = `e_${type}_pct`;
+        const rpId = `e_${type}_rp`;
+
+        if (source === "pct") {
+          const valPct = v(pctId);
+          const valRp = Math.round(basePrice * (valPct / 100));
+          document.getElementById(rpId).value = valRp;
+        } else {
+          const valRp = v(rpId);
+          const valPct = (valRp / basePrice) * 100;
+          document.getElementById(pctId).value = valPct.toFixed(2);
+        }
+        // Debounce calc
+        window.calcEstimate();
+      };
+
+      // Update dual inputs when Price/Qty/Disc changes
+      window.updateAllDualInputs = function () {
+        ["admin", "promo", "live", "ship", "preorder", "affiliate"].forEach(
+          (t) => {
+            const pctId = `e_${t}_pct`;
+            const rpId = `e_${t}_rp`;
+            if (
+              document.getElementById(pctId) &&
+              document.getElementById(rpId)
+            ) {
+              // Trigger update from PCT side
+              window.updateFee(t, "pct");
+            }
+          }
+        );
+      };
+
+      // ===== TAB 1: Harga Jual =====
+      let lastSuggestedPrice = 0;
+      window.calc = function () {
+        const modal = v("c_modal");
+        const feePct = v("c_fee_pct") / 100;
+        const promoPct = v("c_service_promo") / 100;
+        const promoMax = v("c_service_promo_max");
+
+        // LIVE XTRA LOGIC
+        const liveActive = document.getElementById("c_live_active").checked;
+        const livePct = liveActive ? v("c_service_live") / 100 : 0;
+        const liveMax = liveActive ? v("c_service_live_max") : 0;
+
+        const shipPct = v("c_service_ship") / 100;
+        const shipMax = v("c_service_ship_max");
+
+        const preorderActive =
+          document.getElementById("c_preorder_active").checked;
+        const preorderPct = preorderActive ? v("c_preorder") / 100 : 0;
+
+        const affiliatePct = v("c_affiliate") / 100;
+
+        const feeFix = v("c_fee_fix");
+        const disc = v("c_disc_pct") / 100;
+        const tax = v("c_tax_pct") / 100;
+        const otherVar = v("c_other_var");
+        const otherFix = v("c_other_fix");
+
+        const overridePct = v("c_margin_on_cost") / 100;
+        let targetProfit;
+        if (getProfitMode() === "auto") {
+          targetProfit = autoProfitFor(modal);
+        } else {
+          targetProfit = overridePct > 0 ? overridePct * modal : v("c_profit");
+        }
+
+        let activePromoPct = promoPct;
+        let activeLivePct = livePct;
+        let activeShipPct = shipPct;
+        let fixedServiceFees = 0;
+
+        for (let i = 0; i < 3; i++) {
+          const sumRates =
+            feePct +
+            activePromoPct +
+            activeLivePct +
+            activeShipPct +
+            preorderPct +
+            affiliatePct;
+          const denominator = (1 - disc) * (1 - sumRates) - tax;
+
+          if (denominator <= 0) {
+            setTxt("warn", "Biaya % terlalu besar, tidak mungkin untung.");
+            lastSuggestedPrice = 0;
+            return;
+          }
+
+          const fixedTotal =
+            feeFix + otherFix + otherVar + modal + fixedServiceFees;
+          const P = (targetProfit + fixedTotal) / denominator;
+
+          const gross = P * (1 - disc);
+          let changed = false;
+
+          if (
+            promoMax > 0 &&
+            activePromoPct > 0 &&
+            gross * promoPct > promoMax
+          ) {
+            activePromoPct = 0;
+            fixedServiceFees += promoMax;
+            changed = true;
+          }
+          if (liveMax > 0 && activeLivePct > 0 && gross * livePct > liveMax) {
+            activeLivePct = 0;
+            fixedServiceFees += liveMax;
+            changed = true;
+          }
+          if (shipMax > 0 && activeShipPct > 0 && gross * shipPct > shipMax) {
+            activeShipPct = 0;
+            fixedServiceFees += shipMax;
+            changed = true;
+          }
+
+          if (!changed) {
+            lastSuggestedPrice = P;
+            break;
+          }
+          if (i === 2) lastSuggestedPrice = P;
+        }
+
+        window.recomputeFromPrice(lastSuggestedPrice, {
+          modal,
+          feePct,
+          promoPct,
+          promoMax,
+          livePct,
+          liveMax,
+          shipPct,
+          shipMax,
+          preorderPct,
+          affiliatePct,
+          feeFix,
+          disc,
+          tax,
+          otherVar,
+          otherFix,
+          targetProfit,
+        });
+      };
+
+      window.recomputeFromPrice = function (P, ctx) {
+        const {
+          modal,
+          feePct,
+          promoPct,
+          promoMax,
+          livePct,
+          liveMax,
+          shipPct,
+          shipMax,
+          preorderPct,
+          affiliatePct,
+          feeFix,
+          disc,
+          tax,
+          otherVar,
+          otherFix,
+          targetProfit,
+        } = ctx;
+
+        const grossAfterDisc = P * (1 - disc);
+
+        const adminFee = grossAfterDisc * feePct;
+
+        let promoFee = grossAfterDisc * promoPct;
+        if (promoMax > 0 && promoFee > promoMax) promoFee = promoMax;
+
+        let liveFee = grossAfterDisc * livePct;
+        if (liveMax > 0 && liveFee > liveMax) liveFee = liveMax;
+
+        let shipFee = grossAfterDisc * shipPct;
+        if (shipMax > 0 && shipFee > shipMax) shipFee = shipMax;
+
+        const preFee = grossAfterDisc * preorderPct;
+        const affFee = grossAfterDisc * affiliatePct;
+
+        const totalPctFee =
+          adminFee + promoFee + liveFee + shipFee + preFee + affFee;
+        const taxAmt = tax * P;
+
+        const netReceived =
+          grossAfterDisc - totalPctFee - feeFix - otherFix - taxAmt;
+        const profit = netReceived - modal - otherVar;
+
+        setTxt("out_price", fmtIDR(P));
+        setTxt("out_net", fmtIDR(netReceived));
+        setTxt("out_profit", fmtIDR(profit));
+        setTxt("out_base", fmtIDR(modal + targetProfit));
+        setTxt("out_margin_price", pct(profit / P));
+        setTxt("out_margin_cost", pct(profit / modal));
+        setTxt("out_uplift", fmtIDR(P - modal));
+        setTxt("warn", "");
+      };
+
+      function digits(n) {
+        return Math.max(1, ("" + Math.floor(Math.max(1, n))).length);
+      }
+      window.round999 = function (n) {
+        if (!isFinite(n) || n <= 0) return 0;
+        const pow = Math.max(3, digits(n));
+        const k = Math.pow(10, pow - 3);
+        const base = Math.floor(n / k) * k; // turun ke ribuan
+        return base + 999; // akhir .999
+      };
+
+      window.applyRound999 = function () {
+        if (!lastSuggestedPrice) return;
+        window.calc();
+        const rounded = window.round999(lastSuggestedPrice);
+
+        const modal = v("c_modal");
+        const feePct = v("c_fee_pct") / 100;
+        const promoPct = v("c_service_promo") / 100;
+        const promoMax = v("c_service_promo_max");
+
+        const liveActive = document.getElementById("c_live_active").checked;
+        const livePct = liveActive ? v("c_service_live") / 100 : 0;
+        const liveMax = liveActive ? v("c_service_live_max") : 0;
+
+        const shipPct = v("c_service_ship") / 100;
+        const shipMax = v("c_service_ship_max");
+        const preorderActive =
+          document.getElementById("c_preorder_active").checked;
+        const preorderPct = preorderActive ? v("c_preorder") / 100 : 0;
+        const affiliatePct = v("c_affiliate") / 100;
+        const feeFix = v("c_fee_fix");
+        const disc = v("c_disc_pct") / 100;
+        const tax = v("c_tax_pct") / 100;
+        const otherVar = v("c_other_var");
+        const otherFix = v("c_other_fix");
+        const overridePct = v("c_margin_on_cost") / 100;
+        let targetProfit;
+        if (getProfitMode() === "auto") {
+          targetProfit = autoProfitFor(modal);
+        } else {
+          targetProfit = overridePct > 0 ? overridePct * modal : v("c_profit");
+        }
+
+        window.recomputeFromPrice(rounded, {
+          modal,
+          feePct,
+          promoPct,
+          promoMax,
+          livePct,
+          liveMax,
+          shipPct,
+          shipMax,
+          preorderPct,
+          affiliatePct,
+          feeFix,
+          disc,
+          tax,
+          otherVar,
+          otherFix,
+          targetProfit,
+        });
+      };
+
+      window.resetAll = function () {
+        document.getElementById("c_modal").value = 36000;
+        document.getElementById("c_profit").value = 10000;
+        document.getElementById("c_margin_on_cost").value = "";
+        document.getElementById("c_fee_pct").value = 8.25;
+        document.getElementById("c_service_promo").value = 4.5;
+        document.getElementById("c_service_promo_max").value = 0;
+        document.getElementById("c_service_ship").value = 8;
+        document.getElementById("c_service_ship_max").value = 0;
+        document.getElementById("c_preorder").value = 3;
+
+        const cAct = document.getElementById("c_preorder_active");
+        cAct.checked = false;
+        togglePreorder("c_preorder", cAct);
+
+        document.getElementById("c_affiliate").value = 0;
+
+        // Reset Live XTRA
+        const cLiveAct = document.getElementById("c_live_active");
+        cLiveAct.checked = true;
+        toggleFee("c_service_live", cLiveAct);
+        document.getElementById("c_service_live").value = 3;
+        document.getElementById("c_service_live_max").value = 0;
+
+        const rAuto = document.getElementById("c_profit_mode_auto");
+        if (rAuto) rAuto.checked = true;
+        setProfitInputsState();
+        if (getProfitMode() === "auto") {
+          const m = v("c_modal");
+          const p = document.getElementById("c_profit");
+          if (p) p.value = autoProfitFor(m);
+        }
+        document.getElementById("c_fee_fix").value = 1250;
+        document.getElementById("c_disc_pct").value = 0;
+        document.getElementById("c_tax_pct").value = 0;
+        document.getElementById("c_other_var").value = 0;
+        document.getElementById("c_other_fix").value = 0;
+        lastSuggestedPrice = 0;
+        calc();
+      };
+
+      // ===== TAB 3: Estimasi Penghasilan =====
+      window.calcEstimate = function () {
+        const price = v("e_price");
+        const qty = Math.max(1, v("e_qty"));
+        const disc = v("e_disc") / 100;
+        const proc = v("e_proc");
+
+        const subtotal = price * qty;
+        const afterdisc = subtotal * (1 - disc);
+
+        // Get values directly from the RP inputs (which are auto-filled by updateFee)
+        // If user manually entered RP, we trust RP. If user entered PCT, RP is already calculated.
+        const adminFee = v("e_admin_rp");
+        const promoFee = v("e_promo_rp");
+
+        // LIVE XTRA
+        const liveActive = document.getElementById("e_live_active").checked;
+        const liveFee = liveActive ? v("e_live_rp") : 0;
+
+        const shipPctFee = v("e_ship_rp");
+
+        // CHECK PREORDER ACTIVE STATE
+        const preorderActive =
+          document.getElementById("e_preorder_active").checked;
+        const preorderFee = preorderActive ? v("e_preorder_rp") : 0;
+
+        const affiliateFee = v("e_affiliate_rp");
+
+        const shipPaid = v("e_ship_paid");
+        const shipCost = v("e_ship_cost");
+        const shipSubsidy = v("e_ship_subsidy");
+
+        const serviceFee = liveFee + promoFee + shipPctFee;
+        const shipSubtotal = shipPaid - shipCost + shipSubsidy;
+
+        const total = Math.round(
+          afterdisc +
+            shipSubtotal -
+            adminFee -
+            serviceFee -
+            preorderFee -
+            affiliateFee -
+            proc
+        );
+
+        setTxt("e_total", fmtIDR(total));
+        setTxt("e_subtotal", fmtIDR(subtotal));
+        setTxt("e_afterdisc", fmtIDR(afterdisc));
+        setTxt("e_admin_fee", "-" + fmtIDR(adminFee));
+        setTxt("e_service_fee", "-" + fmtIDR(serviceFee));
+        setTxt("e_preorder_fee", "-" + fmtIDR(preorderFee));
+        setTxt("e_affiliate_fee", "-" + fmtIDR(affiliateFee));
+        setTxt("e_proc_fee", "-" + fmtIDR(proc));
+        setTxt("e_ship_paid_line", fmtIDR(shipPaid));
+        setTxt("e_ship_cost_line", "-" + fmtIDR(shipCost));
+        setTxt("e_ship_subsidy_line", fmtIDR(shipSubsidy));
+      };
+
+      window.resetEst = function () {
+        document.getElementById("e_price").value = 56000;
+        document.getElementById("e_qty").value = 1;
+        document.getElementById("e_disc").value = 0;
+        document.getElementById("e_proc").value = 1250;
+
+        // Reset Dual Inputs - Set Pct, then trigger update
+        document.getElementById("e_admin_pct").value = 8.25;
+        document.getElementById("e_promo_pct").value = 4.5;
+
+        // Reset Live XTRA
+        const eLiveAct = document.getElementById("e_live_active");
+        eLiveAct.checked = true;
+        toggleFeeDual("e_live", eLiveAct);
+        document.getElementById("e_live_pct").value = 3;
+
+        document.getElementById("e_ship_pct").value = 8;
+        document.getElementById("e_preorder_pct").value = 3;
+        document.getElementById("e_affiliate_pct").value = 0;
+
+        const eAct = document.getElementById("e_preorder_active");
+        eAct.checked = false;
+        togglePreorder("e_preorder_pct", eAct); // note ID change here to match dual input
+
+        document.getElementById("e_ship_paid").value = 0;
+        document.getElementById("e_ship_cost").value = 0;
+        document.getElementById("e_ship_subsidy").value = 0;
+
+        // Force update RP fields from the reset PCT fields
+        window.updateAllDualInputs();
+
+        window.calcEstimate();
+      };
+
+      // ===== TAB 4: Profit Bersih =====
+      window.calcProfitNet = function () {
+        const price = v("p_price");
+        const cost = v("p_cost");
+        const qty = Math.max(1, v("p_qty"));
+        const disc = v("p_disc") / 100;
+        const tax = v("p_tax_pct") / 100;
+        const admin = v("p_admin") / 100;
+        const promo = v("p_promo") / 100;
+        const promoMax = v("p_promo_max");
+
+        const liveActive = document.getElementById("p_live_active").checked;
+        const live = liveActive ? v("p_live") / 100 : 0;
+        const liveMax = liveActive ? v("p_live_max") : 0;
+
+        const ship = v("p_ship_pct") / 100;
+        const shipMax = v("p_ship_pct_max");
+
+        const preorderActive =
+          document.getElementById("p_preorder_active").checked;
+        const preorder = preorderActive ? v("p_preorder") / 100 : 0;
+
+        const affiliate = v("p_affiliate") / 100;
+        const proc = v("p_proc");
+
+        const subtotal = price * qty;
+        const afterdisc = subtotal * (1 - disc);
+        const pricePerItemAfterDisc = price * (1 - disc);
+
+        const adminFee = Math.round(afterdisc * admin);
+
+        let promoFeeItem = pricePerItemAfterDisc * promo;
+        if (promoMax > 0 && promoFeeItem > promoMax) promoFeeItem = promoMax;
+        const promoFee = Math.round(promoFeeItem * qty);
+
+        let liveFeeItem = pricePerItemAfterDisc * live;
+        if (liveMax > 0 && liveFeeItem > liveMax) liveFeeItem = liveMax;
+        const liveFee = Math.round(liveFeeItem * qty);
+
+        let shipFeeItem = pricePerItemAfterDisc * ship;
+        if (shipMax > 0 && shipFeeItem > shipMax) shipFeeItem = shipMax;
+        const shipCut = Math.round(shipFeeItem * qty);
+
+        const preorderFee = Math.round(afterdisc * preorder);
+        const affiliateFee = Math.round(afterdisc * affiliate);
+
+        const taxAmt = Math.round(subtotal * tax);
+
+        const serviceFee = liveFee + promoFee + shipCut;
+        const net = Math.round(
+          afterdisc -
+            adminFee -
+            serviceFee -
+            preorderFee -
+            affiliateFee -
+            proc -
+            taxAmt
+        );
+        const profit = net - cost * qty;
+
+        setTxt("p_net", fmtIDR(net));
+        setTxt("p_profit", fmtIDR(profit));
+        setTxt("p_margin_price", pct(profit / Math.max(1, subtotal)));
+        setTxt("p_margin_cost", pct(profit / Math.max(1, cost * qty)));
+      };
+
+      window.resetProfitNet = function () {
+        document.getElementById("p_price").value = 56000;
+        document.getElementById("p_cost").value = 36000;
+        document.getElementById("p_admin").value = 8.25;
+        document.getElementById("p_promo").value = 4.5;
+        document.getElementById("p_promo_max").value = 0;
+        document.getElementById("p_ship_pct").value = 8;
+        document.getElementById("p_ship_pct_max").value = 0;
+        document.getElementById("p_preorder").value = 3;
+
+        const pAct = document.getElementById("p_preorder_active");
+        pAct.checked = false;
+        togglePreorder("p_preorder", pAct);
+
+        document.getElementById("p_affiliate").value = 0;
+        document.getElementById("p_tax_pct").value = 0;
+
+        const pLiveAct = document.getElementById("p_live_active");
+        pLiveAct.checked = true;
+        toggleFee("p_live", pLiveAct);
+        const pLive = document.getElementById("p_live");
+        if (pLive) pLive.value = 3;
+        document.getElementById("p_live_max").value = 0;
+
+        document.getElementById("p_proc").value = 1250;
+        document.getElementById("p_disc").value = 0;
+        document.getElementById("p_qty").value = 1;
+        window.calcProfitNet();
+      };
+
+      // ===== GLOBAL SYNC =====
+      // Setup synchronization so editing Tab 1 updates Tab 3 and 4
+      window.setupGlobalSync = function () {
+        // Map source ID (Tab 1) to target IDs (Tab 3 & 4)
+        const syncMap = [
+          { src: "c_modal", targets: [{ id: "p_cost" }] },
+          { src: "p_cost", targets: [{ id: "c_modal" }] },
+          { src: "e_price", targets: [{ id: "p_price" }] },
+          { src: "p_price", targets: [{ id: "e_price" }] },
+          {
+            src: "c_fee_pct",
+            targets: [
+              { id: "p_admin" },
+              { id: "e_admin_pct", updateFee: "admin" },
+            ],
+          },
+          {
+            src: "c_service_promo",
+            targets: [
+              { id: "p_promo" },
+              { id: "e_promo_pct", updateFee: "promo" },
+            ],
+          },
+          { src: "c_service_promo_max", targets: [{ id: "p_promo_max" }] },
+          {
+            src: "c_service_live",
+            targets: [
+              { id: "p_live" },
+              { id: "e_live_pct", updateFee: "live" },
+            ],
+          },
+          { src: "c_service_live_max", targets: [{ id: "p_live_max" }] },
+          {
+            src: "c_service_ship",
+            targets: [
+              { id: "p_ship_pct" },
+              { id: "e_ship_pct", updateFee: "ship" },
+            ],
+          },
+          { src: "c_service_ship_max", targets: [{ id: "p_ship_pct_max" }] },
+          {
+            src: "c_preorder",
+            targets: [
+              { id: "p_preorder" },
+              { id: "e_preorder_pct", updateFee: "preorder" },
+            ],
+          },
+          {
+            src: "c_affiliate",
+            targets: [
+              { id: "p_affiliate" },
+              { id: "e_affiliate_pct", updateFee: "affiliate" },
+            ],
+          },
+          { src: "c_fee_fix", targets: [{ id: "p_proc" }, { id: "e_proc" }] },
+          { src: "c_disc_pct", targets: [{ id: "p_disc" }, { id: "e_disc" }] },
+          { src: "c_tax_pct", targets: [{ id: "p_tax_pct" }] },
+        ];
+
+        syncMap.forEach((item) => {
+          const sourceEl = document.getElementById(item.src);
+          if (sourceEl) {
+            sourceEl.addEventListener("input", () => {
+              const val = sourceEl.value;
+              item.targets.forEach((tgt) => {
+                const targetEl = document.getElementById(tgt.id);
+                if (targetEl) {
+                  targetEl.value = val;
+                  // If target is in Tab 3 (estimasi) requiring fee update:
+                  if (tgt.updateFee) window.updateFee(tgt.updateFee, "pct");
+                }
+              });
+              // Always recalculate profit net (Tab 4) when inputs change
+              window.calcProfitNet();
+            });
+          }
+        });
+
+        // Sync Checkboxes (Live Active & Preorder Active)
+        const checkboxes = [
+          {
+            src: "c_live_active",
+            targets: [
+              {
+                id: "p_live_active",
+                toggleFunc: (el) => window.toggleFee("p_live", el),
+              },
+              {
+                id: "e_live_active",
+                toggleFunc: (el) => window.toggleFeeDual("e_live", el),
+              },
+            ],
+          },
+          {
+            src: "c_preorder_active",
+            targets: [
+              {
+                id: "p_preorder_active",
+                toggleFunc: (el) => window.togglePreorder("p_preorder", el),
+              },
+              {
+                id: "e_preorder_active",
+                toggleFunc: (el) => window.togglePreorder("e_preorder_pct", el),
+              }, // Note ID diff for Tab 3
+            ],
+          },
+        ];
+
+        checkboxes.forEach((item) => {
+          const srcEl = document.getElementById(item.src);
+          if (srcEl) {
+            srcEl.addEventListener("change", () => {
+              const isChecked = srcEl.checked;
+              item.targets.forEach((tgt) => {
+                const tgtEl = document.getElementById(tgt.id);
+                if (tgtEl) {
+                  tgtEl.checked = isChecked;
+                  tgt.toggleFunc(tgtEl);
+                }
+              });
+              window.calcProfitNet(); // update tab 4
+              window.calcEstimate(); // update tab 3
+            });
+          }
+        });
+      };
+
+      // ===== Init =====
+      window.addEventListener("DOMContentLoaded", () => {
+        window.resetAll();
+        // Init Tab 3 Dual Inputs
+        const ePrice = document.getElementById("e_price");
+        const eQty = document.getElementById("e_qty");
+        const eDisc = document.getElementById("e_disc");
+        [ePrice, eQty, eDisc].forEach((el) => {
+          if (el) el.addEventListener("input", window.updateAllDualInputs);
+        });
+
+        window.resetEst();
+        window.resetProfitNet();
+
+        // Initialize Global Sync
+        window.setupGlobalSync();
+
+        setProfitInputsState();
+        const rAuto = document.getElementById("c_profit_mode_auto");
+        const rMan = document.getElementById("c_profit_mode_manual");
+        [rAuto, rMan].forEach((el) => {
+          if (el) {
+            el.addEventListener("change", () => {
+              setProfitInputsState();
+              if (getProfitMode() === "auto") {
+                const m = v("c_modal");
+                const p = document.getElementById("c_profit");
+                if (p) p.value = autoProfitFor(m);
+              }
+            });
+          }
+        });
+
+        const cModal = document.getElementById("c_modal");
+        if (cModal) {
+          cModal.addEventListener("input", () => {
+            if (getProfitMode() === "auto") {
+              const p = document.getElementById("c_profit");
+              if (p) p.value = autoProfitFor(v("c_modal"));
+            }
+          });
+        }
+
+        // ENTER = hitung otomatis sesuai tab aktif
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            const active = document.querySelector(".tabpanel.active")?.id;
+            if (active === "tab1") window.calc();
+            else if (active === "tab3") window.calcEstimate();
+            else if (active === "tab4") window.calcProfitNet();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

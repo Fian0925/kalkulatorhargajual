@@ -1,0 +1,38 @@
+{
+  "name": "kalkulator-harga",
+  "version": "1.0.0",
+  "description": "Kalkulator Harga Jual & Estimasi Penghasilan (desktop)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electronmon .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^30.0.0",
+    "electron-builder": "^24.0.0",
+    "electronmon": "^2.0.3"
+  },
+  "build": {
+    "appId": "com.kamu.kalkulatorharga",
+    "productName": "Kalkulator Harga Jual",
+    "files": [
+      "**/*",
+      "!node_modules/**/*"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "mac": {
+      "target": "dmg"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ]
+    }
+  }
+}
