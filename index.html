@@ -418,7 +418,7 @@
                       id="c_service_ship"
                       type="number"
                       inputmode="decimal"
-                      value="8"
+                      value="9"
                       placeholder="%"
                     />
                     <input
@@ -432,6 +432,10 @@
                 </div>
               </div>
               <div class="row">
+                <div>
+                  <label for="c_ads_pct">Biaya iklan (%)</label>
+                  <input id="c_ads_pct" type="number" min="0" step="any" value="3" />
+                </div>
                 <div>
                   <label>
                     Shopee Live XTRA (% & Max Rp)
@@ -447,7 +451,6 @@
                       <input
                         type="checkbox"
                         id="c_live_active"
-                        checked
                         onchange="toggleFee('c_service_live', this)"
                       />
                       Aktif
@@ -470,18 +473,17 @@
                     />
                   </div>
                 </div>
+              </div>
+              <div class="row">
                 <div>
-                  <label>Pajak/PPN % (opsional)</label>
+                  <label>PPh 22 (%)</label>
                   <input
                     id="c_tax_pct"
                     type="number"
                     inputmode="decimal"
-                    value="0"
+                    value="0.5"
                   />
                 </div>
-              </div>
-
-              <div class="row">
                 <div>
                   <label>
                     Biaya Pre-order %
@@ -510,6 +512,8 @@
                     disabled
                   />
                 </div>
+              </div>
+              <div class="row">
                 <div>
                   <label>Affiliate %</label>
                   <input
@@ -519,9 +523,6 @@
                     value="0"
                   />
                 </div>
-              </div>
-
-              <div class="row">
                 <div>
                   <label>Diskon % (ke pembeli)</label>
                   <input
@@ -531,6 +532,8 @@
                     value="0"
                   />
                 </div>
+              </div>
+              <div class="row">
                 <div>
                   <label>Biaya lain variabel per item (Rp)</label>
                   <input
@@ -540,18 +543,16 @@
                     value="0"
                   />
                 </div>
+                <div>
+                  <label>Biaya lain tetap per pesanan (Rp)</label>
+                  <input
+                    id="c_other_fix"
+                    type="number"
+                    inputmode="numeric"
+                    value="0"
+                  />
+                </div>
               </div>
-
-              <div>
-                <label>Biaya lain tetap per pesanan (Rp)</label>
-                <input
-                  id="c_other_fix"
-                  type="number"
-                  inputmode="numeric"
-                  value="0"
-                />
-              </div>
-
               <div class="action-bar">
                 <button class="btn muted" onclick="resetAll()">Reset</button>
                 <button class="btn" onclick="calc(); scrollToResult();">
@@ -715,6 +716,16 @@
               </div>
               <div class="row">
                 <div>
+                  <label for="e_tax_pct">PPh 22 (%)</label>
+                  <input id="e_tax_pct" type="number" min="0" step="any" value="0.5" />
+                </div>
+                <div>
+                  <label for="e_ads_pct">Biaya iklan (%)</label>
+                  <input id="e_ads_pct" type="number" min="0" step="any" value="3" />
+                </div>
+              </div>
+              <div class="row">
+                <div>
                   <label>
                     Live XTRA (Hitung Balik)
                     <span
@@ -729,7 +740,6 @@
                       <input
                         type="checkbox"
                         id="e_live_active"
-                        checked
                         onchange="toggleFeeDual('e_live', this)"
                       />
                       Aktif
@@ -761,7 +771,7 @@
                       type="number"
                       inputmode="decimal"
                       placeholder="%"
-                      value="8"
+                      value="9"
                       oninput="updateFee('ship', 'pct')"
                     />
                     <input
@@ -774,7 +784,6 @@
                   </div>
                 </div>
               </div>
-
               <div class="row">
                 <div>
                   <label>
@@ -837,7 +846,6 @@
                   </div>
                 </div>
               </div>
-
               <div class="row">
                 <div>
                   <label>Ongkir dibayar pembeli (Rp)</label>
@@ -868,7 +876,6 @@
                     value="0"
                   />
                 </div>
-                <div></div>
               </div>
               <div class="action-bar">
                 <button class="btn muted" onclick="resetEst()">Reset</button>
@@ -892,6 +899,12 @@
                 <div class="kpi">
                   <span>Setelah diskon (Dasar Perhitungan)</span
                   ><b class="num" id="e_afterdisc">Rp0</b>
+                </div>
+                <div class="kpi">
+                  <span>PPh 22</span><b class="num" id="e_tax_fee">-Rp0</b>
+                </div>
+                <div class="kpi">
+                  <span>Biaya iklan</span><b class="num" id="e_ads_fee">-Rp0</b>
                 </div>
                 <div class="kpi">
                   <span>Biaya Administrasi</span
@@ -975,7 +988,7 @@
                       id="p_promo"
                       type="number"
                       inputmode="decimal"
-                      value="2"
+                      value="4.5"
                       placeholder="%"
                     />
                     <input
@@ -986,6 +999,31 @@
                       placeholder="0 = Unlimited"
                     />
                   </div>
+                </div>
+              </div>
+              <div class="row">
+                <div>
+                  <label>Gratis Ongkir XTRA (% & Max Rp)</label>
+                  <div class="dual-input">
+                    <input
+                      id="p_ship_pct"
+                      type="number"
+                      inputmode="decimal"
+                      value="9"
+                      placeholder="%"
+                    />
+                    <input
+                      id="p_ship_pct_max"
+                      type="number"
+                      inputmode="numeric"
+                      value="0"
+                      placeholder="0 = Unlimited"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label for="p_ads_pct">Biaya iklan (%)</label>
+                  <input id="p_ads_pct" type="number" min="0" step="any" value="3" />
                 </div>
               </div>
               <div class="row">
@@ -1004,7 +1042,6 @@
                       <input
                         type="checkbox"
                         id="p_live_active"
-                        checked
                         onchange="toggleFee('p_live', this)"
                       />
                       Aktif
@@ -1027,27 +1064,6 @@
                     />
                   </div>
                 </div>
-                <div>
-                  <label>Gratis Ongkir XTRA (% & Max Rp)</label>
-                  <div class="dual-input">
-                    <input
-                      id="p_ship_pct"
-                      type="number"
-                      inputmode="decimal"
-                      value="8"
-                      placeholder="%"
-                    />
-                    <input
-                      id="p_ship_pct_max"
-                      type="number"
-                      inputmode="numeric"
-                      value="0"
-                      placeholder="0 = Unlimited"
-                    />
-                  </div>
-                </div>
-              </div>
-              <div class="row">
                 <div>
                   <label>
                     Biaya Pre-order %
@@ -1076,6 +1092,8 @@
                     disabled
                   />
                 </div>
+              </div>
+              <div class="row">
                 <div>
                   <label>Affiliate %</label>
                   <input
@@ -1083,6 +1101,15 @@
                     type="number"
                     inputmode="decimal"
                     value="0"
+                  />
+                </div>
+                <div>
+                  <label>PPh 22 (%)</label>
+                  <input
+                    id="p_tax_pct"
+                    type="number"
+                    inputmode="decimal"
+                    value="0.5"
                   />
                 </div>
               </div>
@@ -1097,17 +1124,6 @@
                   />
                 </div>
                 <div>
-                  <label>Pajak/PPN % (opsional)</label>
-                  <input
-                    id="p_tax_pct"
-                    type="number"
-                    inputmode="decimal"
-                    value="0"
-                  />
-                </div>
-              </div>
-              <div class="row">
-                <div>
                   <label>Biaya proses (Rp)</label>
                   <input
                     id="p_proc"
@@ -1116,6 +1132,8 @@
                     value="1250"
                   />
                 </div>
+              </div>
+              <div class="row">
                 <div>
                   <label>Qty</label>
                   <input
@@ -1296,7 +1314,11 @@
         const disc = v("e_disc") / 100;
         const basePrice = price * qty * (1 - disc);
 
-        if (basePrice <= 0) return; // avoid div by zero
+        if (basePrice <= 0) {
+          document.getElementById(`e_${type}_rp`).value = 0;
+          window.calcEstimate();
+          return;
+        }
 
         const pctId = `e_${type}_pct`;
         const rpId = `e_${type}_rp`;
@@ -1356,6 +1378,7 @@
         const feeFix = v("c_fee_fix");
         const disc = v("c_disc_pct") / 100;
         const tax = v("c_tax_pct") / 100;
+        const ads = v("c_ads_pct") / 100;
         const otherVar = v("c_other_var");
         const otherFix = v("c_other_fix");
 
@@ -1380,7 +1403,7 @@
             activeShipPct +
             preorderPct +
             affiliatePct;
-          const denominator = (1 - disc) * (1 - sumRates) - tax;
+          const denominator = (1 - disc) * (1 - sumRates - tax - ads);
 
           if (denominator <= 0) {
             setTxt("warn", "Biaya % terlalu besar, tidak mungkin untung.");
@@ -1436,6 +1459,7 @@
           feeFix,
           disc,
           tax,
+          ads,
           otherVar,
           otherFix,
           targetProfit,
@@ -1457,11 +1481,13 @@
           feeFix,
           disc,
           tax,
+          ads,
           otherVar,
           otherFix,
           targetProfit,
         } = ctx;
 
+        P = Math.ceil(P);
         const grossAfterDisc = P * (1 - disc);
 
         const adminFee = grossAfterDisc * feePct;
@@ -1479,11 +1505,14 @@
         const affFee = grossAfterDisc * affiliatePct;
 
         const totalPctFee =
-          adminFee + promoFee + liveFee + shipFee + preFee + affFee;
-        const taxAmt = tax * P;
+          [adminFee, promoFee, liveFee, shipFee, preFee, affFee].reduce(
+            (sum, fee) => sum + Math.round(fee), 0
+          );
+        const taxAmt = Math.round(grossAfterDisc * tax);
+        const adsFee = Math.round(grossAfterDisc * ads);
 
         const netReceived =
-          grossAfterDisc - totalPctFee - feeFix - otherFix - taxAmt;
+          grossAfterDisc - totalPctFee - feeFix - otherFix - taxAmt - adsFee;
         const profit = netReceived - modal - otherVar;
 
         setTxt("out_price", fmtIDR(P));
@@ -1496,20 +1525,14 @@
         setTxt("warn", "");
       };
 
-      function digits(n) {
-        return Math.max(1, ("" + Math.floor(Math.max(1, n))).length);
-      }
-      window.round999 = function (n) {
-        if (!isFinite(n) || n <= 0) return 0;
-        const pow = Math.max(3, digits(n));
-        const k = Math.pow(10, pow - 3);
-        const base = Math.floor(n / k) * k; // turun ke ribuan
-        return base + 999; // akhir .999
+      window.round999 = function (price) {
+        if (!Number.isFinite(price) || price <= 0) return 0;
+        return Math.ceil((price + 1) / 1000) * 1000 - 1;
       };
 
       window.applyRound999 = function () {
-        if (!lastSuggestedPrice) return;
         window.calc();
+        if (!lastSuggestedPrice) return;
         const rounded = window.round999(lastSuggestedPrice);
 
         const modal = v("c_modal");
@@ -1530,6 +1553,7 @@
         const feeFix = v("c_fee_fix");
         const disc = v("c_disc_pct") / 100;
         const tax = v("c_tax_pct") / 100;
+        const ads = v("c_ads_pct") / 100;
         const otherVar = v("c_other_var");
         const otherFix = v("c_other_fix");
         const overridePct = v("c_margin_on_cost") / 100;
@@ -1554,6 +1578,7 @@
           feeFix,
           disc,
           tax,
+          ads,
           otherVar,
           otherFix,
           targetProfit,
@@ -1567,7 +1592,7 @@
         document.getElementById("c_fee_pct").value = 8.25;
         document.getElementById("c_service_promo").value = 4.5;
         document.getElementById("c_service_promo_max").value = 0;
-        document.getElementById("c_service_ship").value = 8;
+        document.getElementById("c_service_ship").value = 9;
         document.getElementById("c_service_ship_max").value = 0;
         document.getElementById("c_preorder").value = 3;
 
@@ -1579,7 +1604,7 @@
 
         // Reset Live XTRA
         const cLiveAct = document.getElementById("c_live_active");
-        cLiveAct.checked = true;
+        cLiveAct.checked = false;
         toggleFee("c_service_live", cLiveAct);
         document.getElementById("c_service_live").value = 3;
         document.getElementById("c_service_live_max").value = 0;
@@ -1593,8 +1618,9 @@
           if (p) p.value = autoProfitFor(m);
         }
         document.getElementById("c_fee_fix").value = 1250;
+        document.getElementById("c_ads_pct").value = 3;
         document.getElementById("c_disc_pct").value = 0;
-        document.getElementById("c_tax_pct").value = 0;
+        document.getElementById("c_tax_pct").value = 0.5;
         document.getElementById("c_other_var").value = 0;
         document.getElementById("c_other_fix").value = 0;
         lastSuggestedPrice = 0;
@@ -1629,6 +1655,8 @@
 
         const affiliateFee = v("e_affiliate_rp");
 
+        const taxFee = Math.round(afterdisc * v("e_tax_pct") / 100);
+        const adsFee = Math.round(afterdisc * v("e_ads_pct") / 100);
         const shipPaid = v("e_ship_paid");
         const shipCost = v("e_ship_cost");
         const shipSubsidy = v("e_ship_subsidy");
@@ -1643,12 +1671,16 @@
             serviceFee -
             preorderFee -
             affiliateFee -
+            taxFee -
+            adsFee -
             proc
         );
 
         setTxt("e_total", fmtIDR(total));
         setTxt("e_subtotal", fmtIDR(subtotal));
         setTxt("e_afterdisc", fmtIDR(afterdisc));
+        setTxt("e_tax_fee", "-" + fmtIDR(taxFee));
+        setTxt("e_ads_fee", "-" + fmtIDR(adsFee));
         setTxt("e_admin_fee", "-" + fmtIDR(adminFee));
         setTxt("e_service_fee", "-" + fmtIDR(serviceFee));
         setTxt("e_preorder_fee", "-" + fmtIDR(preorderFee));
@@ -1664,6 +1696,8 @@
         document.getElementById("e_qty").value = 1;
         document.getElementById("e_disc").value = 0;
         document.getElementById("e_proc").value = 1250;
+        document.getElementById("e_ads_pct").value = 3;
+        document.getElementById("e_tax_pct").value = 0.5;
 
         // Reset Dual Inputs - Set Pct, then trigger update
         document.getElementById("e_admin_pct").value = 8.25;
@@ -1671,11 +1705,11 @@
 
         // Reset Live XTRA
         const eLiveAct = document.getElementById("e_live_active");
-        eLiveAct.checked = true;
+        eLiveAct.checked = false;
         toggleFeeDual("e_live", eLiveAct);
         document.getElementById("e_live_pct").value = 3;
 
-        document.getElementById("e_ship_pct").value = 8;
+        document.getElementById("e_ship_pct").value = 9;
         document.getElementById("e_preorder_pct").value = 3;
         document.getElementById("e_affiliate_pct").value = 0;
 
@@ -1739,7 +1773,8 @@
         const preorderFee = Math.round(afterdisc * preorder);
         const affiliateFee = Math.round(afterdisc * affiliate);
 
-        const taxAmt = Math.round(subtotal * tax);
+        const taxAmt = Math.round(afterdisc * tax);
+        const adsFee = Math.round(afterdisc * v("p_ads_pct") / 100);
 
         const serviceFee = liveFee + promoFee + shipCut;
         const net = Math.round(
@@ -1749,7 +1784,8 @@
             preorderFee -
             affiliateFee -
             proc -
-            taxAmt
+            taxAmt -
+            adsFee
         );
         const profit = net - cost * qty;
 
@@ -1765,7 +1801,7 @@
         document.getElementById("p_admin").value = 8.25;
         document.getElementById("p_promo").value = 4.5;
         document.getElementById("p_promo_max").value = 0;
-        document.getElementById("p_ship_pct").value = 8;
+        document.getElementById("p_ship_pct").value = 9;
         document.getElementById("p_ship_pct_max").value = 0;
         document.getElementById("p_preorder").value = 3;
 
@@ -1774,16 +1810,17 @@
         togglePreorder("p_preorder", pAct);
 
         document.getElementById("p_affiliate").value = 0;
-        document.getElementById("p_tax_pct").value = 0;
+        document.getElementById("p_tax_pct").value = 0.5;
 
         const pLiveAct = document.getElementById("p_live_active");
-        pLiveAct.checked = true;
+        pLiveAct.checked = false;
         toggleFee("p_live", pLiveAct);
         const pLive = document.getElementById("p_live");
         if (pLive) pLive.value = 3;
         document.getElementById("p_live_max").value = 0;
 
         document.getElementById("p_proc").value = 1250;
+        document.getElementById("p_ads_pct").value = 3;
         document.getElementById("p_disc").value = 0;
         document.getElementById("p_qty").value = 1;
         window.calcProfitNet();
@@ -1845,7 +1882,8 @@
           },
           { src: "c_fee_fix", targets: [{ id: "p_proc" }, { id: "e_proc" }] },
           { src: "c_disc_pct", targets: [{ id: "p_disc" }, { id: "e_disc" }] },
-          { src: "c_tax_pct", targets: [{ id: "p_tax_pct" }] },
+          { src: "c_tax_pct", targets: [{ id: "p_tax_pct" }, { id: "e_tax_pct" }] },
+          { src: "c_ads_pct", targets: [{ id: "p_ads_pct" }, { id: "e_ads_pct" }] },
         ];
 
         syncMap.forEach((item) => {
@@ -1861,7 +1899,11 @@
                   if (tgt.updateFee) window.updateFee(tgt.updateFee, "pct");
                 }
               });
-              // Always recalculate profit net (Tab 4) when inputs change
+              if (item.targets.some((target) => ["e_disc", "e_price"].includes(target.id))) {
+                window.updateAllDualInputs();
+              } else {
+                window.calcEstimate();
+              }
               window.calcProfitNet();
             });
           }
