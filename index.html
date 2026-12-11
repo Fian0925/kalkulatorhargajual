@@ -1186,7 +1186,7 @@
           </div>
           <div>
             <a href="#" onclick="fillExampleShopee();return false;"
-              >Contoh gambar di atas</a
+              >Lihat contoh pesanan Rp264.900</a
             >
           </div>
         </footer>
@@ -1354,8 +1354,7 @@
       };
 
       // ===== TAB 1: Harga Jual =====
-      let lastSuggestedPrice = 0;
-      window.calc = function () {
+      function priceInputs() {
         const modal = v("c_modal");
         const feePct = v("c_fee_pct") / 100;
         const promoPct = v("c_service_promo") / 100;
@@ -1390,62 +1389,7 @@
           targetProfit = overridePct > 0 ? overridePct * modal : v("c_profit");
         }
 
-        let activePromoPct = promoPct;
-        let activeLivePct = livePct;
-        let activeShipPct = shipPct;
-        let fixedServiceFees = 0;
-
-        for (let i = 0; i < 3; i++) {
-          const sumRates =
-            feePct +
-            activePromoPct +
-            activeLivePct +
-            activeShipPct +
-            preorderPct +
-            affiliatePct;
-          const denominator = (1 - disc) * (1 - sumRates - tax - ads);
-
-          if (denominator <= 0) {
-            setTxt("warn", "Biaya % terlalu besar, tidak mungkin untung.");
-            lastSuggestedPrice = 0;
-            return;
-          }
-
-          const fixedTotal =
-            feeFix + otherFix + otherVar + modal + fixedServiceFees;
-          const P = (targetProfit + fixedTotal) / denominator;
-
-          const gross = P * (1 - disc);
-          let changed = false;
-
-          if (
-            promoMax > 0 &&
-            activePromoPct > 0 &&
-            gross * promoPct > promoMax
-          ) {
-            activePromoPct = 0;
-            fixedServiceFees += promoMax;
-            changed = true;
-          }
-          if (liveMax > 0 && activeLivePct > 0 && gross * livePct > liveMax) {
-            activeLivePct = 0;
-            fixedServiceFees += liveMax;
-            changed = true;
-          }
-          if (shipMax > 0 && activeShipPct > 0 && gross * shipPct > shipMax) {
-            activeShipPct = 0;
-            fixedServiceFees += shipMax;
-            changed = true;
-          }
-
-          if (!changed) {
-            lastSuggestedPrice = P;
-            break;
-          }
-          if (i === 2) lastSuggestedPrice = P;
-        }
-
-        window.recomputeFromPrice(lastSuggestedPrice, {
+        return {
           modal,
           feePct,
           promoPct,
@@ -1463,10 +1407,34 @@
           otherVar,
           otherFix,
           targetProfit,
-        });
-      };
+        };
+      }
 
-      window.recomputeFromPrice = function (P, ctx) {
+      function suggestedPrice(ctx, roundingAllowance = 0) {
+        const services = [
+          { rate: ctx.promoPct, cap: ctx.promoMax },
+          { rate: ctx.livePct, cap: ctx.liveMax },
+          { rate: ctx.shipPct, cap: ctx.shipMax },
+        ];
+        const capped = services.filter(fee => fee.rate > 0 && fee.cap > 0)
+          .sort((a, b) => a.cap / a.rate - b.cap / b.rate);
+        let rate = ctx.feePct + ctx.preorderPct + ctx.affiliatePct + ctx.tax + ctx.ads
+          + services.reduce((sum, fee) => sum + fee.rate, 0);
+        let required = ctx.modal + ctx.targetProfit + ctx.feeFix + ctx.otherFix
+          + ctx.otherVar + roundingAllowance;
+        if (ctx.disc >= 1) return NaN;
+
+        // Solve each fee interval up to the next cap, in gross-after-discount rupiah.
+        for (const fee of capped) {
+          if (rate < 1 && required / (1 - rate) <= fee.cap / fee.rate) break;
+          rate -= fee.rate;
+          required += fee.cap;
+        }
+        if (rate >= 1) return NaN;
+        return Math.ceil(required / (1 - rate) / (1 - ctx.disc));
+      }
+
+      function priceResult(P, ctx) {
         const {
           modal,
           feePct,
@@ -1515,6 +1483,23 @@
           grossAfterDisc - totalPctFee - feeFix - otherFix - taxAmt - adsFee;
         const profit = netReceived - modal - otherVar;
 
+        return { profit, netReceived };
+      }
+
+      window.calc = function (roundTo999 = false) {
+        const ctx = priceInputs();
+        let P = suggestedPrice(ctx);
+        if (!Number.isSafeInteger(P)) {
+          setTxt("warn", "Periksa diskon dan biaya. Target laba tidak dapat dicapai.");
+          for (const id of ["out_price", "out_net", "out_profit", "out_base",
+            "out_margin_price", "out_margin_cost", "out_uplift"]) setTxt(id, "—");
+          return;
+        }
+        // Eight percentage fees can each round up by half a rupiah.
+        if (priceResult(P, ctx).profit < ctx.targetProfit) P = suggestedPrice(ctx, 4);
+        if (roundTo999) P = window.round999(P);
+        const { profit, netReceived } = priceResult(P, ctx);
+        const { modal, targetProfit } = ctx;
         setTxt("out_price", fmtIDR(P));
         setTxt("out_net", fmtIDR(netReceived));
         setTxt("out_profit", fmtIDR(profit));
@@ -1531,58 +1516,7 @@
       };
 
       window.applyRound999 = function () {
-        window.calc();
-        if (!lastSuggestedPrice) return;
-        const rounded = window.round999(lastSuggestedPrice);
-
-        const modal = v("c_modal");
-        const feePct = v("c_fee_pct") / 100;
-        const promoPct = v("c_service_promo") / 100;
-        const promoMax = v("c_service_promo_max");
-
-        const liveActive = document.getElementById("c_live_active").checked;
-        const livePct = liveActive ? v("c_service_live") / 100 : 0;
-        const liveMax = liveActive ? v("c_service_live_max") : 0;
-
-        const shipPct = v("c_service_ship") / 100;
-        const shipMax = v("c_service_ship_max");
-        const preorderActive =
-          document.getElementById("c_preorder_active").checked;
-        const preorderPct = preorderActive ? v("c_preorder") / 100 : 0;
-        const affiliatePct = v("c_affiliate") / 100;
-        const feeFix = v("c_fee_fix");
-        const disc = v("c_disc_pct") / 100;
-        const tax = v("c_tax_pct") / 100;
-        const ads = v("c_ads_pct") / 100;
-        const otherVar = v("c_other_var");
-        const otherFix = v("c_other_fix");
-        const overridePct = v("c_margin_on_cost") / 100;
-        let targetProfit;
-        if (getProfitMode() === "auto") {
-          targetProfit = autoProfitFor(modal);
-        } else {
-          targetProfit = overridePct > 0 ? overridePct * modal : v("c_profit");
-        }
-
-        window.recomputeFromPrice(rounded, {
-          modal,
-          feePct,
-          promoPct,
-          promoMax,
-          livePct,
-          liveMax,
-          shipPct,
-          shipMax,
-          preorderPct,
-          affiliatePct,
-          feeFix,
-          disc,
-          tax,
-          ads,
-          otherVar,
-          otherFix,
-          targetProfit,
-        });
+        window.calc(true);
       };
 
       window.resetAll = function () {
@@ -1623,8 +1557,8 @@
         document.getElementById("c_tax_pct").value = 0.5;
         document.getElementById("c_other_var").value = 0;
         document.getElementById("c_other_fix").value = 0;
-        lastSuggestedPrice = 0;
         calc();
+        window.syncReset?.("c");
       };
 
       // ===== TAB 3: Estimasi Penghasilan =====
@@ -1725,6 +1659,7 @@
         window.updateAllDualInputs();
 
         window.calcEstimate();
+        window.syncReset?.("e");
       };
 
       // ===== TAB 4: Profit Bersih =====
@@ -1824,6 +1759,7 @@
         document.getElementById("p_disc").value = 0;
         document.getElementById("p_qty").value = 1;
         window.calcProfitNet();
+        window.syncReset?.("p");
       };
 
       // ===== GLOBAL SYNC =====
@@ -1885,6 +1821,28 @@
           { src: "c_tax_pct", targets: [{ id: "p_tax_pct" }, { id: "e_tax_pct" }] },
           { src: "c_ads_pct", targets: [{ id: "p_ads_pct" }, { id: "e_ads_pct" }] },
         ];
+
+        window.syncReset = function (prefix) {
+          for (const item of syncMap) {
+            const ids = [item.src, ...item.targets.map(target => target.id)];
+            const source = ids.find(id => id.startsWith(prefix + "_"));
+            if (!source) continue;
+            for (const id of ids) document.getElementById(id).value = document.getElementById(source).value;
+          }
+          for (const item of checkboxes) {
+            const suffix = item.src.slice(1);
+            const checked = document.getElementById(prefix + suffix).checked;
+            const primary = document.getElementById(item.src);
+            primary.checked = checked;
+            primary.dispatchEvent(new Event("change"));
+            if (suffix === "_live_active") toggleFee("c_service_live", primary);
+            else togglePreorder("c_preorder", primary);
+          }
+          if (getProfitMode() === "auto") document.getElementById("c_profit").value = autoProfitFor(v("c_modal"));
+          window.updateAllDualInputs();
+          window.calcProfitNet();
+          window.calc();
+        };
 
         syncMap.forEach((item) => {
           const sourceEl = document.getElementById(item.src);
@@ -1956,6 +1914,15 @@
             });
           }
         });
+      };
+
+      window.fillExampleShopee = function () {
+        window.resetEst();
+        const price = document.getElementById("e_price");
+        price.value = 264900;
+        price.dispatchEvent(new Event("input"));
+        window.switchTab("tab3");
+        window.scrollToResult();
       };
 
       // ===== Init =====
